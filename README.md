@@ -1,4 +1,9 @@
+<div align="center">
+ <img src="assets/flaky-test-detector.png" alt="Logo" width="256" height="256">
+
 # Flaky Test Detector
+
+ </div>
 
 Detect, analyze, and eliminate flaky tests across any test runner. An AI agent skill that identifies non-deterministic test failures, categorizes root causes, and applies targeted fixes.
 
