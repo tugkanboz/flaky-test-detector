@@ -125,7 +125,7 @@ Look for:
 **Diagnosis:**
 ```bash
 # Check for shared state patterns
-grep -n "let [a-z]* = \|var [a-z]* = \|const [a-z]* = \|global\.\|process\.env\." <test-file> | head -20
+grep -n "let [a-z]* = \|var [a-z]* = \|const [a-z]* = \|global\." <test-file> | head -20
 ```
 
 Look for:
@@ -240,11 +240,11 @@ beforeEach(() => {
 })
 ```
 
-Isolate env mutations:
+Isolate runtime configuration mutations:
 ```ts
-const ORIGINAL_NODE_ENV = process.env.NODE_ENV
+const ORIGINAL_RUNTIME_MODE = getRuntimeMode()
 afterEach(() => {
-  process.env.NODE_ENV = ORIGINAL_NODE_ENV
+  setRuntimeMode(ORIGINAL_RUNTIME_MODE)
 })
 ```
 
@@ -329,13 +329,19 @@ await vi.waitFor(() => {
 
 ## Phase 5: Add retry configuration
 
-After fixing the root cause, add retry as a safety net:
+After fixing the root cause, add retry as a safety net. Prefer CI-specific
+config files or CI job commands with literal retry values instead of reading
+runtime environment variables inside the test config.
 
-**Vitest** — `vitest.config.ts`:
+**Vitest** — `vitest.ci.config.ts`:
 ```ts
+import baseConfig from './vitest.config'
+
 export default defineConfig({
+  ...baseConfig,
   test: {
-    retry: process.env.CI ? 2 : 0,
+    ...baseConfig.test,
+    retry: 2,
     // Sequential execution for flaky tests:
     sequence: {
       seed: 123,
@@ -345,26 +351,38 @@ export default defineConfig({
 })
 ```
 
+Run in CI with `vitest --config vitest.ci.config.ts`.
+
 Or per-test/file with `vi.retry()`:
 ```ts
 vi.retry(2)
 describe('flaky file', () => { ... })
 ```
 
-**Jest** — `jest.config.ts` (requires `jest-retry`):
+**Jest** — `jest.ci.config.ts` (requires `jest-retry`):
 ```ts
+const baseConfig = require('./jest.config')
+
 export default {
+  ...baseConfig,
   setupFilesAfterSetup: ['jest-retry'],
-  retryTimes: process.env.CI ? 2 : 0,
+  retryTimes: 2,
 }
 ```
 
-**Playwright** — `playwright.config.ts`:
+Run in CI with `jest --config jest.ci.config.ts`.
+
+**Playwright** — `playwright.ci.config.ts`:
 ```ts
+import baseConfig from './playwright.config'
+
 export default defineConfig({
-  retries: process.env.CI ? 2 : 0,
+  ...baseConfig,
+  retries: 2,
 })
 ```
+
+Run in CI with `playwright test --config playwright.ci.config.ts`.
 
 ---
 
