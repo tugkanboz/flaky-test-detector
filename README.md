@@ -3,6 +3,9 @@
 
 # Flaky Test Detector
 
+ [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)
+ [![GitHub Stars](https://img.shields.io/github/stars/sametcelikbicak/flaky-test-detector?style=social)](https://github.com/sametcelikbicak/flaky-test-detector)
+
  </div>
 
 Detect, analyze, and eliminate flaky tests across any test runner. An AI agent skill that identifies non-deterministic test failures, categorizes root causes, and applies targeted fixes.
