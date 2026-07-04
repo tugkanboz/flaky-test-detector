@@ -29,11 +29,14 @@ Compatible with **opencode**, **Claude Code**, **Cursor**, **Windsurf**, and **G
 ## Install
 
 ```bash
-# opencode — copy to project
-cp -r flaky-test-detector .opencode/skills/
+# rolecraft — install from GitHub (recommended)
+npx rolecraft install sametcelikbicak/flaky-test-detector
 
 # or via agentskill.sh
 /learn @sametcelikbicak/flaky-test-detector
+
+# or copy manually
+cp -r flaky-test-detector .opencode/skills/
 ```
 
 ## Supported runners
