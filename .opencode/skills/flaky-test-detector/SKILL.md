@@ -48,6 +48,9 @@ Check existing retry/flaky config:
 - **Jest**: `testRetry` in `jest.config.ts` or `jest.retryTimes()` in setup
 - **Playwright**: `retries` in `playwright.config.ts`
 - **Cypress**: `retries` in `cypress.config.ts`
+- **Mocha**: `--retries` CLI flag or `retries` in `.mocharc.json`
+- **AVA**: no built-in retry — check for a custom retry helper around `t.try()`
+- **react-scripts (CRA)**: inherits Jest under the `jest` key in `package.json`; retry needs `jest-retry` wired through `setupFilesAfterEnv`
 
 ---
 
@@ -82,6 +85,38 @@ For Playwright:
 for i in 1 2 3; do
   echo "=== RUN $i ==="
   npx playwright test --reporter=json 2>/dev/null | tee ".flaky-run-$i.json"
+done
+```
+
+For Cypress:
+```bash
+for i in 1 2 3; do
+  echo "=== RUN $i ==="
+  npx cypress run --reporter json 2>/dev/null | tee ".flaky-run-$i.json"
+done
+```
+
+For Mocha:
+```bash
+for i in 1 2 3; do
+  echo "=== RUN $i ==="
+  npx mocha --reporter json 2>/dev/null | tee ".flaky-run-$i.json"
+done
+```
+
+For AVA:
+```bash
+for i in 1 2 3; do
+  echo "=== RUN $i ==="
+  npx ava --tap 2>/dev/null | tee ".flaky-run-$i.tap"
+done
+```
+
+For react-scripts (CRA):
+```bash
+for i in 1 2 3; do
+  echo "=== RUN $i ==="
+  CI=true npx react-scripts test --json 2>/dev/null | tee ".flaky-run-$i.json"
 done
 ```
 
@@ -365,7 +400,7 @@ const baseConfig = require('./jest.config')
 
 export default {
   ...baseConfig,
-  setupFilesAfterSetup: ['jest-retry'],
+  setupFilesAfterEnv: ['jest-retry'],
   retryTimes: 2,
 }
 ```
